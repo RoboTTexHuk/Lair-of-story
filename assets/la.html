@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="x-poe-datastore-behavior" content="local_only">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <meta charset="UTF-8">
+    <!-- Fullscreen feel on iPad / mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Lair of Story</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script src="https://cdn.plot.ly/plotly-3.1.1.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        black: '#0a0a0a',
+                        gold: '#d4af37',
+                        goldDark: '#b8960c',
+                        goldLight: '#f3e5ab',
+                        grayDark: '#1a1a1a',
+                        grayLight: '#2d2d2d',
+                        textMain: '#e0e0e0',
+                        textMuted: '#888888'
+                    },
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 15px rgba(212, 175, 55, 0.3)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        /* Custom Scrollbar for Webkit */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d2d2d;
+            border-radius: 4px;
+        }
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Radio styling */
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #888;
+            border-radius: 50%;
+            outline: none;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            border-color: #d4af37;
+        }
+        input[type="radio"]:checked::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background-color: #d4af37;
+            border-radius: 50%;
+        }
+
+        /* Background decorative elements */
+        .bg-decor {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* THEME: LIGHT overrides */
+        body.theme-light {
+            background-color: #f4f4f5;
+            color: #111827;
+        }
+        body.theme-light .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(212, 175, 55, 0.25);
+        }
+        body.theme-light header.glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+        }
+        body.theme-light nav.glass-panel {
+            background: rgba(255, 255, 255, 0.92);
+        }
+        body.theme-light .bg-decor {
+            opacity: 0.18;
+            filter: blur(90px);
+        }
+        body.theme-light .text-textMuted {
+            color: #6b7280 !important;
+        }
+        body.theme-light .text-white {
+            color: #111827 !important;
+        }
+        body.theme-light .bg-grayDark {
+            background-color: #e5e7eb !important;
+        }
+        body.theme-light .bg-grayLight {
+            background-color: #d1d5db !important;
+        }
+        body.theme-light textarea,
+        body.theme-light input {
+            background-color: #e5e7eb !important;
+            color: #111827 !important;
+        }
+        body.theme-light .border-grayLight {
+            border-color: #d1d5db !important;
+        }
+        body.theme-light .border-grayDark {
+            border-color: #9ca3af !important;
+        }
+        body.theme-light .text-black {
+            color: #111827 !important;
+        }
+        body.theme-light .glass-panel .border-l-2.border-grayLight {
+            border-color: #d1d5db !important;
+        }
+        body.theme-light #topic-input::placeholder {
+            color: #9ca3af;
+        }
+        body.theme-light #stories-list .glass-panel:hover,
+        body.theme-light #tab-generator .glass-panel:hover,
+        body.theme-light #tab-stories .glass-panel:hover {
+            background-color: rgba(249, 250, 251, 0.98);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-[100dvh] flex flex-col relative pb-20 theme-dark">
+
+<!-- Decorative Backgrounds -->
+<div class="bg-decor w-[300px] h-[300px] bg-gold top-[-100px] left-[-100px]"></div>
+<div class="bg-decor w-[250px] h-[250px] bg-goldDark bottom-[100px] right-[-50px]"></div>
+
+<!-- Header -->
+<header class="glass-panel sticky top-0 z-50 px-4 py-4 flex justify-between items-center rounded-b-[24px]">
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold to-goldDark flex items-center justify-center shadow-gold-glow">
+            <i class="fa-solid fa-mask text-black text-xl"></i>
+        </div>
+        <div>
+            <h1 class="text-xl font-bold text-gold tracking-wide">Lair of Story</h1>
+            <p class="text-xs text-textMuted font-medium">The Art of Excuses</p>
+        </div>
+    </div>
+    <button class="w-10 h-10 rounded-full bg-grayLight flex items-center justify-center text-textMain hover:text-gold transition-colors" title="Notifications">
+        <i class="fa-solid fa-bell"></i>
+    </button>
+</header>
+
+<!-- Main Content Area -->
+<main class="flex-1 w-full max-w-md mx-auto px-4 py-6">
+
+    <!-- Tab 1: Generator -->
+    <section id="tab-generator" class="tab-content active space-y-6">
+        <div class="glass-panel rounded-[24px] p-6 shadow-card">
+            <h2 class="text-2xl font-bold text-white mb-2">Create an Excuse</h2>
+            <p class="text-textMuted text-sm mb-6">Describe the situation and we’ll craft a perfect excuse.</p>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gold mb-2">Situation</label>
+                    <textarea id="topic-input" rows="3" class="w-full bg-grayDark border border-grayLight rounded-[16px] p-4 text-white placeholder-textMuted focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-all resize-none" placeholder="For example: I was late for work, forgot to call my wife, skipped a meeting..."></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gold mb-3">For whom</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 bg-grayDark p-3 rounded-[12px] border border-grayLight cursor-pointer hover:border-gold/50 transition-colors">
+                            <input type="radio" name="category" value="For spouse" checked>
+                            <span class="text-sm font-medium">Spouse</span>
+                        </label>
+                        <label class="flex items-center gap-3 bg-grayDark p-3 rounded-[12px] border border-grayLight cursor-pointer hover:border-gold/50 transition-colors">
+                            <input type="radio" name="category" value="For boss">
+                            <span class="text-sm font-medium">Boss</span>
+                        </label>
+                        <label class="flex items-center gap-3 bg-grayDark p-3 rounded-[12px] border border-grayLight cursor-pointer hover:border-gold/50 transition-colors">
+                            <input type="radio" name="category" value="For friends">
+                            <span class="text-sm font-medium">Friends</span>
+                        </label>
+                        <label class="flex items-center gap-3 bg-grayDark p-3 rounded-[12px] border border-grayLight cursor-pointer hover:border-gold/50 transition-colors">
+                            <input type="radio" name="category" value="For colleagues">
+                            <span class="text-sm font-medium">Colleagues</span>
+                        </label>
+                        <label class="flex items-center gap-3 bg-grayDark p-3 rounded-[12px] border border-grayLight cursor-pointer hover:border-gold/50 transition-colors col-span-2">
+                            <input type="radio" name="category" value="For everyday life">
+                            <span class="text-sm font-medium">Everyday</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="generate-btn" class="w-full py-4 rounded-[16px] bg-gradient-to-r from-gold to-goldDark text-black font-bold text-lg shadow-gold-glow hover:opacity-90 transition-opacity flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Area (Hidden by default) -->
+        <div id="result-area" class="hidden glass-panel rounded-[24px] p-6 shadow-card border border-gold/30 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-gold/10 rounded-bl-full"></div>
+            <h3 class="text-lg font-bold text-gold mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-scroll"></i> Your excuse
+            </h3>
+            <p id="generated-text" class="text-white text-base leading-relaxed italic border-l-2 border-gold pl-4 py-2 my-4"></p>
+            <div class="flex gap-3 mt-5">
+                <button id="save-story-btn" class="flex-1 py-3 rounded-[12px] bg-grayLight text-white font-semibold border border-grayLight hover:border-gold transition-colors flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-bookmark"></i> Save
+                </button>
+                <button id="copy-story-btn" class="w-12 h-12 rounded-[12px] bg-grayLight text-textMuted hover:text-white flex justify-center items-center transition-colors" title="Copy text">
+                    <i class="fa-regular fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 2: My Stories -->
+    <section id="tab-stories" class="tab-content space-y-4">
+        <div class="flex justify-between items-end mb-6">
+            <div>
+                <h2 class="text-2xl font-bold text-white">My Stories</h2>
+                <p class="text-textMuted text-sm">Archive of your best excuses</p>
+            </div>
+            <div class="bg-grayDark px-3 py-1.5 rounded-full border border-grayLight text-xs font-semibold text-gold">
+                <span id="stories-count">0</span> saved
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <button id="filter-all" data-filter="all" class="px-4 py-2 rounded-full bg-gold text-black text-sm font-semibold whitespace-nowrap">
+                All
+            </button>
+            <button id="filter-success" data-filter="success" class="px-4 py-2 rounded-full bg-grayDark border border-grayLight text-textMuted text-sm font-medium whitespace-nowrap hover:text-white">
+                Worked
+            </button>
+            <button id="filter-fail" data-filter="fail" class="px-4 py-2 rounded-full bg-grayDark border border-grayLight text-textMuted text-sm font-medium whitespace-nowrap hover:text-white">
+                Failed
+            </button>
+        </div>
+
+        <!-- Stories List Container -->
+        <div id="stories-list" class="space-y-4 mt-4"></div>
+    </section>
+
+    <!-- Tab 3: Analytics -->
+    <section id="tab-analytics" class="tab-content space-y-6">
+        <div>
+            <h2 class="text-2xl font-bold text-white">Analytics</h2>
+            <p class="text-textMuted text-sm">Stats of your creativity</p>
+        </div>
+
+        <!-- KPI Tiles -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="glass-panel rounded-[20px] p-4 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 text-gold/10 text-6xl"><i class="fa-solid fa-check-circle"></i></div>
+                <span class="text-3xl font-bold text-white mb-1" id="stat-success-rate">0%</span>
+                <span class="text-xs text-textMuted font-medium uppercase tracking-wider">Success rate</span>
+            </div>
+            <div class="glass-panel rounded-[20px] p-4 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 text-gold/10 text-6xl"><i class="fa-solid fa-book-open"></i></div>
+                <span class="text-3xl font-bold text-white mb-1" id="stat-total-stories">0</span>
+                <span class="text-xs text-textMuted font-medium uppercase tracking-wider">Total excuses</span>
+            </div>
+        </div>
+
+        <!-- Chart 1: Success vs Fail -->
+        <div class="glass-panel rounded-[24px] p-5">
+            <h3 class="text-sm font-bold text-gold mb-4 uppercase tracking-wide">Effectiveness</h3>
+            <div id="chart-pie" class="w-full h-[200px]"></div>
+        </div>
+
+        <!-- Chart 2: Activity Over Time -->
+        <div class="glass-panel rounded-[24px] p-5">
+            <h3 class="text-sm font-bold text-gold mb-4 uppercase tracking-wide">Activity</h3>
+            <div id="chart-bar" class="w-full h-[200px]"></div>
+        </div>
+    </section>
+
+    <!-- Tab 4: Profile -->
+    <section id="tab-profile" class="tab-content space-y-6">
+        <div class="glass-panel rounded-[24px] p-6 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-gold/20 to-transparent"></div>
+
+            <!-- AVATAR + кнопка камеры -->
+            <div class="relative w-24 h-24 mx-auto mb-4 rounded-full p-1 bg-gradient-to-tr from-gold to-goldDark shadow-gold-glow">
+                <div class="w-full h-full rounded-full bg-grayDark flex items-center justify-center overflow-hidden relative">
+                    <img id="profile-avatar" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-4.jpg" alt="Avatar" class="w-full h-full object-cover opacity-80 mix-blend-luminosity">
+                    <!-- Полупрозрачный оверлей при ховере (дизайн не ломаем) -->
+                    <div class="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                        <i class="fa-solid fa-camera text-gold text-xl"></i>
+                    </div>
+                </div>
+                <!-- Кнопка камеры в углу -->
+                <button id="change-avatar-btn" type="button" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-gold flex items-center justify-center text-black shadow-gold-glow border border-black/40">
+                    <i class="fa-solid fa-camera text-xs"></i>
+                </button>
+            </div>
+
+            <div class="relative flex items-center justify-center gap-2 mb-1">
+                <h2 id="profile-name-display" class="text-2xl font-bold text-white">Shadow Viking</h2>
+                <button id="edit-name-btn" class="text-gold hover:text-goldLight" title="Edit name">
+                    <i class="fa-solid fa-pen text-sm"></i>
+                </button>
+            </div>
+
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-grayLight border border-gold/30 mt-2">
+                <i class="fa-solid fa-shield-halved text-gold text-sm"></i>
+                <span id="profile-status" class="text-sm font-bold text-goldLight tracking-wide">Excuse Novice</span>
+            </div>
+        </div>
+
+        <!-- Скрытый input для выбора / съёмки фото -->
+        <input id="avatar-input" type="file" accept="image/*" capture="user" class="hidden">
+
+        <!-- Edit Name Form (Hidden) -->
+        <div id="edit-name-form" class="hidden glass-panel rounded-[16px] p-4">
+            <div class="flex gap-2">
+                <input type="text" id="profile-name-input" class="flex-1 bg-grayDark border border-grayLight rounded-[12px] px-3 py-2 text-white focus:outline-none focus:border-gold" placeholder="Your name...">
+                <button id="save-name-btn" class="bg-gold text-black px-4 py-2 rounded-[12px] font-bold" title="Save name">
+                    <i class="fa-solid fa-check"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ONLY Theme row -->
+        <div class="glass-panel rounded-[24px] p-1">
+            <div id="theme-row" class="p-4 border-b border-grayLight flex justify-between items-center hover:bg-grayDark/50 transition-colors rounded-[23px] cursor-pointer">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-grayLight flex items-center justify-center text-textMuted">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                    </div>
+                    <span class="font-medium text-white">Theme</span>
+                </div>
+                <span id="profile-theme-value" class="text-xs text-gold font-medium">Dark</span>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 w-full glass-panel border-t border-grayLight pb-safe pt-2 px-6 z-50 rounded-t-[24px]">
+    <div class="flex justify-between items-center max-w-md mx-auto relative pb-2">
+        <!-- Generator -->
+        <button class="nav-btn flex flex-col items-center gap-1 w-16 text-gold transition-colors" data-target="tab-generator">
+            <div class="nav-icon-wrapper relative w-10 h-10 flex items-center justify-center rounded-full bg-gold/10">
+                <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+            </div>
+            <span class="text-[10px] font-semibold">Generator</span>
+        </button>
+
+        <!-- Stories -->
+        <button class="nav-btn flex flex-col items-center gap-1 w-16 text-textMuted hover:text-white transition-colors" data-target="tab-stories">
+            <div class="nav-icon-wrapper relative w-10 h-10 flex items-center justify-center rounded-full">
+                <i class="fa-solid fa-book-journal-whills text-lg"></i>
+            </div>
+            <span class="text-[10px] font-semibold">Stories</span>
+        </button>
+
+        <!-- Analytics -->
+        <button class="nav-btn flex flex-col items-center gap-1 w-16 text-textMuted hover:text-white transition-colors" data-target="tab-analytics">
+            <div class="nav-icon-wrapper relative w-10 h-10 flex items-center justify-center rounded-full">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
+            </div>
+            <span class="text-[10px] font-semibold">Analytics</span>
+        </button>
+
+        <!-- Profile -->
+        <button class="nav-btn flex flex-col items-center gap-1 w-16 text-textMuted hover:text-white transition-colors" data-target="tab-profile">
+            <div class="nav-icon-wrapper relative w-10 h-10 flex items-center justify-center rounded-full">
+                <i class="fa-solid fa-user-shield text-lg"></i>
+            </div>
+            <span class="text-[10px] font-semibold">Profile</span>
+        </button>
+    </div>
+</nav>
+
+<!-- Story Detail Modal -->
+<div id="story-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex-col justify-end">
+    <div class="bg-grayDark w-full h-[85vh] rounded-t-[32px] border-t border-gold/30 flex flex-col relative transform transition-transform translate-y-full" id="story-modal-content">
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-grayLight rounded-full"></div>
+
+        <div class="p-6 flex-1 overflow-y-auto mt-4 pb-24">
+            <div class="flex justify-between items-start mb-4">
+                <span id="modal-category" class="text-xs font-bold text-black bg-gold px-3 py-1 rounded-full uppercase tracking-wide">Category</span>
+                <span id="modal-date" class="text-xs text-textMuted font-medium">Date</span>
+            </div>
+
+            <h3 class="text-lg font-semibold text-textMuted mb-2">Situation:</h3>
+            <p id="modal-topic" class="text-white mb-6 border-l-2 border-grayLight pl-3"></p>
+
+            <h3 class="text-lg font-semibold text-gold mb-2">Excuse:</h3>
+            <textarea id="modal-story-text" rows="5" class="w-full bg-grayLight/50 border border-grayLight rounded-[16px] p-4 text-white text-lg italic leading-relaxed focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+
+            <div class="mt-8 space-y-6">
+                <div class="glass-panel rounded-[20px] p-5">
+                    <h4 class="text-sm font-bold text-white mb-4 text-center uppercase tracking-wide">Result</h4>
+                    <div class="flex justify-center gap-4 mb-5">
+                        <button class="rate-btn flex flex-col items-center gap-2 text-textMuted hover:text-green-500 transition-colors" data-rate="success">
+                            <div class="w-14 h-14 rounded-full bg-grayLight flex items-center justify-center text-2xl border-2 border-transparent">
+                                <i class="fa-solid fa-thumbs-up"></i>
+                            </div>
+                            <span class="text-xs font-bold">Worked</span>
+                        </button>
+                        <button class="rate-btn flex flex-col items-center gap-2 text-textMuted hover:text-red-500 transition-colors" data-rate="fail">
+                            <div class="w-14 h-14 rounded-full bg-grayLight flex items-center justify-center text-2xl border-2 border-transparent">
+                                <i class="fa-solid fa-thumbs-down"></i>
+                            </div>
+                            <span class="text-xs font-bold">Failed</span>
+                        </button>
+                    </div>
+                    <input type="text" id="modal-comment" class="w-full bg-grayDark border border-grayLight rounded-[12px] px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:border-gold" placeholder="Short comment (optional)">
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-between items-center">
+                <span id="modal-rating-label" class="text-xs text-textMuted">No rating</span>
+                <button id="delete-story-btn" class="text-xs text-red-400 flex items-center gap-1 hover:text-red-300">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                    Delete story
+                </button>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 w-full p-4 glass-panel border-t border-grayLight flex gap-3">
+            <button id="modal-close-btn" class="flex-1 py-3.5 rounded-[16px] bg-grayLight text-white font-bold hover:bg-grayLight/80 transition-colors">
+                Close
+            </button>
+            <button id="modal-save-btn" class="flex-1 py-3.5 rounded-[16px] bg-gradient-to-r from-gold to-goldDark text-black font-bold shadow-gold-glow hover:opacity-90 transition-opacity">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- App State & LocalStorage ---
+    const STORAGE_KEY = 'lair_of_story_data';
+
+    let appData = {
+        stories: [],
+        userName: 'Shadow Viking',
+        theme: 'dark',
+        avatar: null // dataURL
+    };
+    let currentFilter = 'all';
+
+    function applyTheme(theme) {
+        const body = document.body;
+        const themeLabel = document.getElementById('profile-theme-value');
+        if (theme === 'light') {
+            body.classList.add('theme-light');
+            body.classList.remove('theme-dark');
+            if (themeLabel) themeLabel.textContent = 'Light';
+        } else {
+            body.classList.remove('theme-light');
+            body.classList.add('theme-dark');
+            if (themeLabel) themeLabel.textContent = 'Dark';
+        }
+    }
+
+    function loadData() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (parsed && Array.isArray(parsed.stories)) {
+                    appData.stories = parsed.stories;
+                }
+                if (parsed && typeof parsed.userName === 'string') {
+                    appData.userName = parsed.userName;
+                }
+                if (parsed && (parsed.theme === 'dark' || parsed.theme === 'light')) {
+                    appData.theme = parsed.theme;
+                }
+                if (parsed && typeof parsed.avatar === 'string') {
+                    appData.avatar = parsed.avatar;
+                }
+            } catch (e) {
+                appData = { stories: [], userName: 'Shadow Viking', theme: 'dark', avatar: null };
+            }
+        }
+        applyTheme(appData.theme);
+        updateProfileUI();
+        renderStoriesList();
+        updateAnalytics();
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        updateProfileStatus();
+        updateAnalytics();
+    }
+
+    // --- Navigation Logic ---
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Update nav UI
+            navBtns.forEach(b => {
+                b.classList.remove('text-gold');
+                b.classList.add('text-textMuted');
+                b.querySelector('.nav-icon-wrapper').classList.remove('bg-gold/10');
+            });
+            btn.classList.add('text-gold');
+            btn.classList.remove('text-textMuted');
+            btn.querySelector('.nav-icon-wrapper').classList.add('bg-gold/10');
+
+            // Switch content
+            const targetId = btn.getAttribute('data-target');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(targetId).classList.add('active');
+
+            // Re-render charts if analytics tab
+            if (targetId === 'tab-analytics') {
+                setTimeout(initializeCharts, 100);
+            }
+        });
+    });
+
+    function switchToTab(tabId) {
+        const navButton = document.querySelector(`.nav-btn[data-target="${tabId}"]`);
+        if (navButton) navButton.click();
+    }
+
+    // --- Generator Logic ---
+    const generateBtn = document.getElementById('generate-btn');
+    const topicInput = document.getElementById('topic-input');
+    const resultArea = document.getElementById('result-area');
+    const generatedTextEl = document.getElementById('generated-text');
+    const saveStoryBtn = document.getElementById('save-story-btn');
+    const copyStoryBtn = document.getElementById('copy-story-btn');
+    let currentGeneratedStory = null;
+
+    const excuseBlocks = {
+        "For spouse": {
+            openings: [
+                "About the situation \"{topic}\" — it’s not as simple as it looks.",
+                "Regarding \"{topic}\" — let me explain how it really happened.",
+                "If I tell the full story about \"{topic}\", it will sound strange but honest."
+            ],
+            middles: [
+                "On the way, forces I definitely didn’t order stepped in: it felt like tiny fairies in my phone staged a sabotage, while my inner Viking stubbornly marched his own route.",
+                "I tried to do everything right, but the day turned into a quest: one call pulled another, and time quietly evaporated.",
+                "I was almost done, but reality suddenly triggered a local Ragnarök in my schedule with a few unexpected \"updates\"."
+            ],
+            softeners: [
+                "I totally get that it looks careless, but the last thing I want is for you to feel like you’re in second place.",
+                "I’m not just making excuses, I’m explaining because being honest with you really matters to me.",
+                "You’re my main person, and I honestly hate that it ended up this way."
+            ]
+        },
+        "For boss": {
+            openings: [
+                "About \"{topic}\" — this isn’t a dry excuse, it’s a straight explanation.",
+                "The situation with \"{topic}\" turned into a classic case of controlled chaos.",
+                "Regarding \"{topic}\" — several factors lined up in a way I couldn’t fully predict."
+            ],
+            middles: [
+                "I chose to resolve the issue at the source instead of pushing it further down the chain, and that took longer than planned.",
+                "A few minor glitches stacked into one visible delay, and I decided to stabilize the process first, then report in.",
+                "I saw a risk that this could grow into a serious problem, so I focused on fixing it rather than just being punctual on paper."
+            ],
+            softeners: [
+                "I understand the importance of discipline and I don’t see this as a norm.",
+                "I’m ready to compensate for the delay with extra focus and tighter control over my tasks.",
+                "For me the result for the team matters more than a pretty timeline, but I know both are important."
+            ]
+        },
+        "For friends": {
+            openings: [
+                "Bro, the thing with \"{topic}\" went as usual, just a bit more epic.",
+                "So, the story about \"{topic}\" is basically DLC content for our lives.",
+                "\"{topic}\" was pure Matrix bug energy."
+            ],
+            middles: [
+                "I was already on my way out, but the universe threw a chain of random side quests at me: sudden errands and a mini-apocalypse in the fridge.",
+                "My inner Viking said \"we’ve got time\", and a tiny procrastination fairy kept adding \"just one more minute\", and here we are.",
+                "Reality dropped a bonus mission on me, and as a loyal gamer I finished that quest before jumping into the main storyline."
+            ],
+            softeners: [
+                "Yeah, it didn’t go as planned, but it’s not because I don’t care.",
+                "Next time, first round of pizza is on me for this fail.",
+                "On the excuse scale it’s a solid eight out of ten, but honesty is still my best move."
+            ]
+        },
+        "For colleagues": {
+            openings: [
+                "About \"{topic}\" — the day felt like a live production release.",
+                "\"{topic}\" is one of those moments where tiny things suddenly became critical.",
+                "If I explain \"{topic}\" briefly: a chain of mini-failures lined up just right."
+            ],
+            middles: [
+                "I focused on putting out the hottest fire so it wouldn’t spread to the whole team.",
+                "A series of minor delays added up to one noticeable shift, and I decided to clear them first before returning to everything else.",
+                "I had to quickly patch what was about to fall on all of us, so the timing slipped."
+            ],
+            softeners: [
+                "I get the impact of the delay and I don’t see this as acceptable routine.",
+                "I’m ready to make up for the slip with tighter planning and more focused work.",
+                "For me the team’s end result is the main priority, not just a pretty schedule."
+            ]
+        },
+        "For everyday life": {
+            openings: [
+                "\"{topic}\" turned out very human and slightly fairy-tale like.",
+                "The whole \"{topic}\" story is a mix of reality and inner bard mode.",
+                "About \"{topic}\" — the day simply decided to play surprise games with me."
+            ],
+            middles: [
+                "At some point reality just hit the \"random\" button and my plans scattered like from a Viking shield bash.",
+                "One small thing kept popping up after another, and a tiny distraction fairy tugged me off course every time.",
+                "While I tried to put out small fires, time quietly rode into the sunset without even waving goodbye."
+            ],
+            softeners: [
+                "I’m not trying to run away from responsibility, just showing you the route this weird day took.",
+                "Next time I’ll try not to let chaos fairies and the overconfident inner Viking decide for me.",
+                "Not my best behavior, but I’m definitely learning from it and trying to do better."
+            ]
+        }
+    };
+
+    function getSelectedCategory() {
+        const radio = document.querySelector('input[name="category"]:checked');
+        return radio ? radio.value : 'For everyday life';
+    }
+
+    function generateExcuseText(topic, categoryKey) {
+        const base = excuseBlocks[categoryKey] || excuseBlocks["For everyday life"];
+        const openings = base.openings;
+        const middles = base.middles;
+        const softeners = base.softeners;
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        const open = pick(openings).replace('{topic}', topic);
+        const mid1 = pick(middles);
+        const mid2 = pick(middles.filter(m => m !== mid1));
+        const soft = pick(softeners);
+
+        const sentences = [open, mid1, mid2, soft];
+
+        const count = 2 + Math.floor(Math.random() * 3); // 2–4 sentences
+        return sentences.slice(0, count).join(' ');
+    }
+
+    generateBtn.addEventListener('click', () => {
+        const topic = topicInput.value.trim();
+        if (!topic) {
+            alert('Please describe the situation first.');
+            return;
+        }
+        const category = getSelectedCategory();
+        const generatedStory = generateExcuseText(topic, category);
+
+        generatedTextEl.textContent = generatedStory;
+        resultArea.classList.remove('hidden');
+
+        currentGeneratedStory = {
+            id: Date.now().toString(),
+            date: new Date().toISOString(),
+            topic: topic,
+            category: category,
+            text: generatedStory,
+            rating: null,
+            comment: ''
+        };
+    });
+
+    saveStoryBtn.addEventListener('click', () => {
+        if (currentGeneratedStory) {
+            appData.stories.unshift(currentGeneratedStory);
+            saveData();
+            renderStoriesList();
+            topicInput.value = '';
+            resultArea.classList.add('hidden');
+            currentGeneratedStory = null;
+            switchToTab('tab-stories');
+        }
+    });
+
+    copyStoryBtn.addEventListener('click', () => {
+        const text = generatedTextEl.textContent || '';
+        if (!text) return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch(e) {}
+            document.body.removeChild(ta);
+        }
+    });
+
+    // --- Stories List Logic ---
+    const storiesListEl = document.getElementById('stories-list');
+    const storiesCountEl = document.getElementById('stories-count');
+
+    function formatDateShort(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function renderStoriesList() {
+        storiesListEl.innerHTML = '';
+        const allStories = appData.stories;
+        storiesCountEl.textContent = allStories.length;
+
+        let visibleStories = allStories;
+        if (currentFilter === 'success') {
+            visibleStories = allStories.filter(s => s.rating === 'success');
+        } else if (currentFilter === 'fail') {
+            visibleStories = allStories.filter(s => s.rating === 'fail');
+        }
+
+        if (visibleStories.length === 0) {
+            storiesListEl.innerHTML = `
+                <div class="text-center py-10">
+                    <i class="fa-solid fa-ghost text-4xl text-grayLight mb-3"></i>
+                    <p class="text-textMuted">You don’t have any stories for this filter yet.</p>
+                </div>
+            `;
+            return;
+        }
+
+        visibleStories.forEach(story => {
+            const dateStr = formatDateShort(story.date);
+
+            let ratingIcon = '';
+            let borderClass = 'border-grayLight';
+            if (story.rating === 'success') {
+                ratingIcon = '<i class="fa-solid fa-thumbs-up text-green-500 text-sm"></i>';
+                borderClass = 'border-green-500/30';
+            } else if (story.rating === 'fail') {
+                ratingIcon = '<i class="fa-solid fa-thumbs-down text-red-500 text-sm"></i>';
+                borderClass = 'border-red-500/30';
+            }
+
+            const card = document.createElement('div');
+            card.className = `glass-panel rounded-[20px] p-4 border ${borderClass} cursor-pointer hover:bg-grayDark/50 transition-colors`;
+            card.onclick = () => openStoryModal(story.id);
+
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-[10px] font-bold text-black bg-gold px-2 py-0.5 rounded-full uppercase">${story.category}</span>
+                    <div class="flex items-center gap-2">
+                        ${ratingIcon}
+                        <span class="text-xs text-textMuted">${dateStr}</span>
+                    </div>
+                </div>
+                <h4 class="text-sm font-semibold text-white mb-1 truncate">${story.topic}</h4>
+                <p class="text-xs text-textMuted line-clamp-2 italic">"${story.text}"</p>
+            `;
+            storiesListEl.appendChild(card);
+        });
+    }
+
+    // Filters
+    const filterAllBtn = document.getElementById('filter-all');
+    const filterSuccessBtn = document.getElementById('filter-success');
+    const filterFailBtn = document.getElementById('filter-fail');
+
+    function setFilter(filter) {
+        currentFilter = filter;
+
+        const buttons = [filterAllBtn, filterSuccessBtn, filterFailBtn];
+        buttons.forEach(btn => {
+            btn.classList.remove('bg-gold', 'text-black');
+            btn.classList.add('bg-grayDark', 'text-textMuted');
+        });
+
+        if (filter === 'all') {
+            filterAllBtn.classList.remove('bg-grayDark', 'text-textMuted');
+            filterAllBtn.classList.add('bg-gold', 'text-black');
+        } else if (filter === 'success') {
+            filterSuccessBtn.classList.remove('bg-grayDark', 'text-textMuted');
+            filterSuccessBtn.classList.add('bg-gold', 'text-black');
+        } else if (filter === 'fail') {
+            filterFailBtn.classList.remove('bg-grayDark', 'text-textMuted');
+            filterFailBtn.classList.add('bg-gold', 'text-black');
+        }
+
+        renderStoriesList();
+    }
+
+    filterAllBtn.addEventListener('click', () => setFilter('all'));
+    filterSuccessBtn.addEventListener('click', () => setFilter('success'));
+    filterFailBtn.addEventListener('click', () => setFilter('fail'));
+
+    // --- Modal Logic ---
+    const modal = document.getElementById('story-modal');
+    const modalContent = document.getElementById('story-modal-content');
+    let currentEditingId = null;
+
+    const modalCategory = document.getElementById('modal-category');
+    const modalDate = document.getElementById('modal-date');
+    const modalTopic = document.getElementById('modal-topic');
+    const modalStoryText = document.getElementById('modal-story-text');
+    const modalComment = document.getElementById('modal-comment');
+    const modalRatingLabel = document.getElementById('modal-rating-label');
+    const deleteStoryBtn = document.getElementById('delete-story-btn');
+
+    function updateRatingButtons(currentRating) {
+        document.querySelectorAll('.rate-btn').forEach(btn => {
+            btn.classList.remove('text-green-500', 'text-red-500');
+            btn.classList.add('text-textMuted');
+            btn.querySelector('div').classList.remove('border-green-500', 'border-red-500');
+            btn.querySelector('div').classList.add('border-transparent');
+        });
+
+        if (currentRating === 'success') {
+            const btn = document.querySelector('.rate-btn[data-rate="success"]');
+            btn.classList.remove('text-textMuted');
+            btn.classList.add('text-green-500');
+            btn.querySelector('div').classList.remove('border-transparent');
+            btn.querySelector('div').classList.add('border-green-500');
+            modalRatingLabel.textContent = 'Marked as: worked';
+        } else if (currentRating === 'fail') {
+            const btn = document.querySelector('.rate-btn[data-rate="fail"]');
+            btn.classList.remove('text-textMuted');
+            btn.classList.add('text-red-500');
+            btn.querySelector('div').classList.remove('border-transparent');
+            btn.querySelector('div').classList.add('border-red-500');
+            modalRatingLabel.textContent = 'Marked as: failed';
+        } else {
+            modalRatingLabel.textContent = 'No rating';
+        }
+    }
+
+    function openStoryModal(id) {
+        const story = appData.stories.find(s => s.id === id);
+        if (!story) return;
+        currentEditingId = id;
+
+        modalCategory.textContent = story.category;
+        modalDate.textContent = new Date(story.date).toLocaleDateString('en-US');
+        modalTopic.textContent = story.topic;
+        modalStoryText.value = story.text;
+        modalComment.value = story.comment || '';
+
+        updateRatingButtons(story.rating);
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => {
+            modalContent.classList.remove('translate-y-full');
+        }, 10);
+    }
+
+    function closeStoryModal() {
+        modalContent.classList.add('translate-y-full');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentEditingId = null;
+        }, 300);
+    }
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeStoryModal();
+        }
+    });
+
+    document.getElementById('modal-close-btn').addEventListener('click', closeStoryModal);
+
+    document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const type = btn.getAttribute('data-rate');
+            const story = appData.stories.find(s => s.id === currentEditingId);
+            if (!story) return;
+
+            // Toggle rating: click again to reset
+            story.rating = story.rating === type ? null : type;
+            updateRatingButtons(story.rating);
+        });
+    });
+
+    document.getElementById('modal-save-btn').addEventListener('click', () => {
+        if (currentEditingId) {
+            const story = appData.stories.find(s => s.id === currentEditingId);
+            if (story) {
+                story.text = modalStoryText.value;
+                story.comment = modalComment.value;
+                saveData();
+                renderStoriesList();
+            }
+        }
+        closeStoryModal();
+    });
+
+    deleteStoryBtn.addEventListener('click', () => {
+        if (!currentEditingId) return;
+        if (!confirm('Delete this story forever?')) return;
+        appData.stories = appData.stories.filter(s => s.id !== currentEditingId);
+        saveData();
+        renderStoriesList();
+        closeStoryModal();
+    });
+
+    // --- Profile Logic ---
+    const profileNameDisplay = document.getElementById('profile-name-display');
+    const profileNameInput = document.getElementById('profile-name-input');
+    const editNameBtn = document.getElementById('edit-name-btn');
+    const saveNameBtn = document.getElementById('save-name-btn');
+    const editNameForm = document.getElementById('edit-name-form');
+    const profileStatusEl = document.getElementById('profile-status');
+    const themeRow = document.getElementById('theme-row');
+    const profileThemeValue = document.getElementById('profile-theme-value');
+    const profileAvatarImg = document.getElementById('profile-avatar');
+    const changeAvatarBtn = document.getElementById('change-avatar-btn');
+    const avatarInput = document.getElementById('avatar-input');
+
+    function updateProfileStatus() {
+        const count = appData.stories.length;
+        const rated = appData.stories.filter(s => s.rating === 'success' || s.rating === 'fail');
+        const successCount = rated.filter(s => s.rating === 'success').length;
+        const successRate = rated.length ? successCount / rated.length : 0;
+
+        let status = "Excuse Novice";
+
+        if (count > 30 && successRate >= 0.6) {
+            status = "Alibi Legend";
+        } else if (count > 15) {
+            status = "Excuse Master";
+        } else if (count > 5) {
+            status = "Disciple of Amon";
+        }
+
+        profileStatusEl.textContent = status;
+    }
+
+    function updateProfileUI() {
+        profileNameDisplay.textContent = appData.userName;
+        profileNameInput.value = appData.userName;
+
+        // Аватар: если сохранён в dataURL – показываем его, иначе дефолт
+        if (appData.avatar) {
+            profileAvatarImg.src = appData.avatar;
+            profileAvatarImg.classList.remove('mix-blend-luminosity', 'opacity-80');
+        } else {
+            profileAvatarImg.src = "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-4.jpg";
+            profileAvatarImg.classList.add('mix-blend-luminosity', 'opacity-80');
+        }
+
+        updateProfileStatus();
+        applyTheme(appData.theme);
+    }
+
+    editNameBtn.addEventListener('click', () => {
+        editNameForm.classList.remove('hidden');
+    });
+
+    saveNameBtn.addEventListener('click', () => {
+        const newName = profileNameInput.value.trim();
+        if (newName) {
+            appData.userName = newName;
+            saveData();
+            updateProfileUI();
+            editNameForm.classList.add('hidden');
+        }
+    });
+
+    // Theme toggle (Dark / Light)
+    themeRow.addEventListener('click', () => {
+        appData.theme = appData.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(appData.theme);
+        saveData();
+    });
+
+    // --- Avatar upload / camera ---
+    function handleAvatarFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            alert('Please choose an image file.');
+            return;
+        }
+        // ограничим размер примерно до 3 МБ
+        const maxSize = 3 * 1024 * 1024;
+        if (file.size > maxSize) {
+            alert('Image is too large. Please choose a photo up to 3 MB.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const dataUrl = e.target.result;
+
+            // Дополнительно можно слегка уменьшить изображение через canvas,
+            // но чтобы не трогать дизайн, просто сохраняем dataURL.
+            appData.avatar = dataUrl;
+            saveData();
+            updateProfileUI();
+        };
+        reader.onerror = function() {
+            alert('Could not read the file. Please try again.');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    changeAvatarBtn.addEventListener('click', () => {
+        // На iPhone Safari capture="user" откроет камеру,
+        // на других устройствах появится выбор: камера / галерея.
+        avatarInput.click();
+    });
+
+    avatarInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleAvatarFile(file);
+        // очистим value, чтобы можно было выбирать тот же файл ещё раз
+        avatarInput.value = '';
+    });
+
+    // --- Analytics & Charts ---
+    function updateAnalytics() {
+        const total = appData.stories.length;
+        document.getElementById('stat-total-stories').textContent = total;
+
+        const successCount = appData.stories.filter(s => s.rating === 'success').length;
+        const ratedCount = appData.stories.filter(s => s.rating !== null).length;
+
+        let rate = 0;
+        if (ratedCount > 0) {
+            rate = Math.round((successCount / ratedCount) * 100);
+        }
+        document.getElementById('stat-success-rate').textContent = `${rate}%`;
+    }
+
+    function getLast7DaysBuckets() {
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const buckets = [];
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(d.getDate() - i);
+            buckets.push({ date: d, count: 0 });
+        }
+        return buckets;
+    }
+
+    function getWeekdayShortEn(date) {
+        const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        return days[date.getDay()];
+    }
+
+    function initializeCharts() {
+        if (!document.getElementById('tab-analytics').classList.contains('active')) return;
+
+        const successCount = appData.stories.filter(s => s.rating === 'success').length;
+        const failCount = appData.stories.filter(s => s.rating === 'fail').length;
+        const unratedCount = appData.stories.length - successCount - failCount;
+
+        // Pie Chart
+        const pieData = [{
+            type: 'pie',
+            labels: ['Worked', 'Failed', 'No rating'],
+            values: [successCount, failCount, unratedCount],
+            marker: { colors: ['#22c55e', '#ef4444', '#4b5563'] },
+            textinfo: 'none',
+            hole: 0.6,
+            hoverinfo: 'label+value'
+        }];
+
+        const pieLayout = {
+            margin: { t: 10, r: 10, b: 10, l: 10 },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            showlegend: true,
+            legend: { orientation: 'h', y: -0.2, font: { color: '#888' } }
+        };
+
+        Plotly.newPlot('chart-pie', pieData, pieLayout, {displayModeBar: false, responsive: true});
+
+        // Bar Chart: real activity over last 7 days
+        const buckets = getLast7DaysBuckets();
+        appData.stories.forEach(story => {
+            const d = new Date(story.date);
+            if (isNaN(d.getTime())) return;
+            d.setHours(0,0,0,0);
+            buckets.forEach(b => {
+                if (b.date.getTime() === d.getTime()) {
+                    b.count += 1;
+                }
+            });
+        });
+
+        const xLabels = buckets.map(b => getWeekdayShortEn(b.date));
+        const yValues = buckets.map(b => b.count);
+
+        const barData = [{
+            type: 'bar',
+            x: xLabels,
+            y: yValues,
+            marker: {
+                color: '#d4af37'
+            }
+        }];
+
+        const barLayout = {
+            margin: { t: 10, r: 10, b: 30, l: 30 },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            xaxis: { tickfont: { color: '#888' }, fixedrange: true },
+            yaxis: { tickfont: { color: '#888' }, fixedrange: true, gridcolor: '#2d2d2d' },
+            showlegend: false
+        };
+
+        Plotly.newPlot('chart-bar', barData, barLayout, {displayModeBar: false, responsive: true});
+    }
+
+    // Init
+    window.addEventListener('load', () => {
+        loadData();
+    });
+</script>
+
+<!-- Block navigation / external links (keeps sandbox behaviour) -->
+<script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+</script>
+
+<!-- Resize charts helper -->
+<script>
+    (function() {
+      function _uxpResizeCharts() {
+        if (window.Plotly) {
+          document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+            var gd = pc.parentElement;
+            if (!gd) return;
+            var rect = gd.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            try {
+              window.Plotly.relayout(gd, {
+                width: Math.round(rect.width),
+                height: Math.round(rect.height)
+              });
+            } catch(e) {}
+          });
+        }
+        if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+          window.Apex._chartInstances.forEach(function(inst) {
+            try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+          });
+        }
+        if (window.Chart) {
+          try {
+            Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); });
+          } catch(e) {}
+        }
+      }
+
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          _uxpResizeCharts();
+          setTimeout(_uxpResizeCharts, 500);
+        }, 300);
+        try {
+          var _lastW = 0, _lastH = 0, _timer = 0;
+          new ResizeObserver(function() {
+            var w = document.documentElement.clientWidth;
+            var h = document.documentElement.clientHeight;
+            if (w === _lastW && h === _lastH) return;
+            _lastW = w; _lastH = h;
+            clearTimeout(_timer);
+            _timer = setTimeout(_uxpResizeCharts, 150);
+          }).observe(document.documentElement);
+        } catch(e) {}
+      });
+    })();
+</script>
+
+</body>
+</html>
